@@ -99,7 +99,8 @@ exports.Prisma.BookingScalarFieldEnum = {
   startTime: 'startTime',
   endTime: 'endTime',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 };
 
 exports.Prisma.RoomScalarFieldEnum = {
@@ -126,14 +127,14 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
-exports.Prisma.QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-};
-
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
 };
 exports.UserRole = exports.$Enums.UserRole = {
   user: 'user',
@@ -193,13 +194,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Booking {\n  id        Int      @id @default(autoincrement())\n  roomId    Int      @map(\"room_id\")\n  userId    Int      @map(\"user_id\")\n  startTime DateTime @map(\"start_time\") @db.Timestamp(6)\n  endTime   DateTime @map(\"end_time\") @db.Timestamp(6)\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt DateTime @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n\n  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade, onUpdate: NoAction)\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)\n\n  @@index([roomId, startTime, endTime], map: \"idx_bookings_room_time\")\n  @@index([startTime, endTime], map: \"idx_bookings_time_range\")\n  @@index([userId], map: \"idx_bookings_user_id\")\n  @@map(\"bookings\")\n}\n\nmodel Room {\n  id          Int      @id @default(autoincrement())\n  name        String   @unique\n  capacity    Int\n  description String?\n  createdAt   DateTime @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt   DateTime @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n\n  bookings Booking[]\n\n  @@map(\"rooms\")\n}\n\nmodel User {\n  id           Int      @id @default(autoincrement())\n  username     String   @unique\n  email        String   @unique\n  passwordHash String   @map(\"password_hash\")\n  role         UserRole @default(user)\n  createdAt    DateTime @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt    DateTime @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n\n  bookings Booking[]\n\n  @@map(\"users\")\n}\n\nenum UserRole {\n  user\n  admin\n\n  @@map(\"user_role\")\n}\n",
-  "inlineSchemaHash": "5cf1b8146aa62c3d1bfd580892309cbe99e3b4a997806e992ff13dfa7252f27a",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Booking {\n  id        Int       @id @default(autoincrement())\n  roomId    Int       @map(\"room_id\")\n  userId    Int       @map(\"user_id\")\n  startTime DateTime  @map(\"start_time\") @db.Timestamp(6)\n  endTime   DateTime  @map(\"end_time\") @db.Timestamp(6)\n  createdAt DateTime  @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt DateTime  @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n  deletedAt DateTime? @map(\"deleted_at\") @db.Timestamp(6)\n\n  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade, onUpdate: NoAction)\n  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)\n\n  @@index([roomId, startTime, endTime], map: \"idx_bookings_room_time\")\n  @@index([startTime, endTime], map: \"idx_bookings_time_range\")\n  @@index([userId], map: \"idx_bookings_user_id\")\n  @@map(\"bookings\")\n}\n\nmodel Room {\n  id          Int      @id @default(autoincrement())\n  name        String   @unique\n  capacity    Int\n  description String?\n  createdAt   DateTime @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt   DateTime @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n\n  bookings Booking[]\n\n  @@map(\"rooms\")\n}\n\nmodel User {\n  id           Int      @id @default(autoincrement())\n  username     String   @unique\n  email        String   @unique\n  passwordHash String   @map(\"password_hash\")\n  role         UserRole @default(user)\n  createdAt    DateTime @default(now()) @map(\"created_at\") @db.Timestamp(6)\n  updatedAt    DateTime @updatedAt @map(\"updated_at\") @db.Timestamp(6)\n\n  bookings Booking[]\n\n  @@map(\"users\")\n}\n\nenum UserRole {\n  user\n  admin\n\n  @@map(\"user_role\")\n}\n",
+  "inlineSchemaHash": "258e160d4d988ed404669d95701d349a3a9dd935cf9531d520171ab97aa8deb5",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Booking\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"roomId\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"room_id\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"user_id\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"start_time\"},{\"name\":\"endTime\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"end_time\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"room\",\"kind\":\"object\",\"type\":\"Room\",\"relationName\":\"BookingToRoom\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"BookingToUser\"}],\"dbName\":\"bookings\"},\"Room\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"capacity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"bookings\",\"kind\":\"object\",\"type\":\"Booking\",\"relationName\":\"BookingToRoom\"}],\"dbName\":\"rooms\"},\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"username\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"password_hash\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"bookings\",\"kind\":\"object\",\"type\":\"Booking\",\"relationName\":\"BookingToUser\"}],\"dbName\":\"users\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Booking\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"roomId\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"room_id\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"user_id\"},{\"name\":\"startTime\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"start_time\"},{\"name\":\"endTime\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"end_time\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"deleted_at\"},{\"name\":\"room\",\"kind\":\"object\",\"type\":\"Room\",\"relationName\":\"BookingToRoom\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"BookingToUser\"}],\"dbName\":\"bookings\"},\"Room\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"capacity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"bookings\",\"kind\":\"object\",\"type\":\"Booking\",\"relationName\":\"BookingToRoom\"}],\"dbName\":\"rooms\"},\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"username\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"password_hash\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"bookings\",\"kind\":\"object\",\"type\":\"Booking\",\"relationName\":\"BookingToUser\"}],\"dbName\":\"users\"}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

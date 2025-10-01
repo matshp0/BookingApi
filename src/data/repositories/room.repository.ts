@@ -13,22 +13,13 @@ export class RoomRepository {
   async findAvailable(startTime: Date, endTime: Date) {
     return await this.prismaService.room.findMany({
       where: {
-        NOT: {
-          bookings: {
-            some: {
-              AND: [
-                {
-                  startTime: {
-                    lt: endTime,
-                  },
-                },
-                {
-                  endTime: {
-                    gt: startTime,
-                  },
-                },
-              ],
-            },
+        bookings: {
+          every: {
+            OR: [
+              { startTime: { gte: endTime } },
+              { endTime: { lte: startTime } },
+              { deletedAt: { not: null } },
+            ],
           },
         },
       },

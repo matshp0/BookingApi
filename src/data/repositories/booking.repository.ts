@@ -8,7 +8,9 @@ export class BookingRepository {
 
   findAll() {
     return this.prismaService.booking.findMany({
-      where: {},
+      where: {
+        deletedAt: null,
+      },
       include: {
         room: true,
         user: {
@@ -29,6 +31,7 @@ export class BookingRepository {
   ) {
     return this.prismaService.booking.findMany({
       where: {
+        deletedAt: null,
         roomId,
         AND: [
           {
@@ -69,7 +72,7 @@ export class BookingRepository {
 
   async findById(id: number) {
     return this.prismaService.booking.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       include: {
         room: true,
         user: {
@@ -85,7 +88,10 @@ export class BookingRepository {
 
   async findByUserId(userId: number) {
     return this.prismaService.booking.findMany({
-      where: { userId },
+      where: {
+        userId,
+        deletedAt: null,
+      },
       include: {
         room: true,
       },
@@ -97,7 +103,7 @@ export class BookingRepository {
 
   async findByRoomId(roomId: number) {
     return this.prismaService.booking.findMany({
-      where: { roomId },
+      where: { roomId, deletedAt: null },
       include: {
         user: {
           select: {
@@ -114,8 +120,11 @@ export class BookingRepository {
   }
 
   async delete(id: number) {
-    return this.prismaService.booking.delete({
+    return this.prismaService.booking.update({
       where: { id },
+      data: {
+        deletedAt: new Date(),
+      },
     });
   }
 }
