@@ -1,6 +1,5 @@
 import {
   Injectable,
-  ConflictException,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
@@ -40,17 +39,6 @@ export class BookingService {
     }
     if (!user) {
       throw new NotFoundException(`User with ID ${userId} not found`);
-    }
-    const overlappingBookings =
-      await this.bookingRepository.findOverlappingBookings(
-        roomId,
-        startTime,
-        endTime,
-      );
-    if (overlappingBookings.length > 0) {
-      throw new ConflictException(
-        `Room is already booked during the requested time period`,
-      );
     }
     const booking = this.bookingRepository.create({
       roomId,

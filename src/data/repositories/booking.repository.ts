@@ -1,5 +1,5 @@
 // booking.repository.ts
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma';
 
 @Injectable()
@@ -24,50 +24,41 @@ export class BookingRepository {
     });
   }
 
-  async findOverlappingBookings(
-    roomId: number,
-    startTime: Date,
-    endTime: Date,
-  ) {
-    return this.prismaService.booking.findMany({
-      where: {
-        deletedAt: null,
-        roomId,
-        AND: [
-          {
-            startTime: {
-              lt: endTime,
-            },
-          },
-          {
-            endTime: {
-              gt: startTime,
-            },
-          },
-        ],
-      },
-    });
-  }
-
   async create(data: {
     roomId: number;
     userId: number;
     startTime: Date;
     endTime: Date;
   }) {
-    return this.prismaService.booking.create({
-      data,
-      include: {
-        room: true,
-        user: {
-          select: {
-            id: true,
-            username: true,
-            email: true,
+    const { roomId, userId, startTime, endTime } = data;
+    return this.prismaService.$transaction(
+      async (tx) => {
+        const overlapping = await tx.booking.findFirst({
+          where: {
+            roomId,
+            deletedAt: null,
+            AND: [
+              { startTime: { lt: endTime } },
+              { endTime: { gt: startTime } },
+            ],
           },
-        },
+        });
+
+        if (overlapping) {
+          throw new ConflictException(
+            'Room is already booked during the requested time period',
+          );
+        }
+        return tx.booking.create({
+          data: { roomId, userId, startTime, endTime },
+          include: {
+            room: true,
+            user: { select: { id: true, username: true, email: true } },
+          },
+        });
       },
-    });
+      { isolationLevel: 'Serializable' },
+    );
   }
 
   async findById(id: number) {
