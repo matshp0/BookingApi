@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseIntPipe,
   Patch,
@@ -12,6 +13,8 @@ import { Public } from 'src/common/decorators/public';
 import { UpdateUserRoleDto } from './dto/changeUserRole.dto';
 import { UserRole } from 'prisma/generated';
 import { Roles } from 'src/common/decorators/role';
+import { UserPayload } from 'src/common/types/requestUser.type';
+import { User } from 'src/common/decorators/user';
 
 @Controller('/users')
 export class UserController {
@@ -30,5 +33,13 @@ export class UserController {
     @Body() dto: UpdateUserRoleDto,
   ) {
     return this.userService.updateUserRole(id, dto);
+  }
+
+  @Get('/:id/bookings')
+  getUserBookings(
+    @Param('id', ParseIntPipe) id: number,
+    @User() user: UserPayload,
+  ) {
+    return this.userService.getUserBookings(id, user);
   }
 }
