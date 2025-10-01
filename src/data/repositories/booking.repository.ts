@@ -26,7 +26,6 @@ export class BookingRepository {
     roomId: number,
     startTime: Date,
     endTime: Date,
-    excludeBookingId?: number,
   ) {
     return this.prismaService.booking.findMany({
       where: {
@@ -43,11 +42,6 @@ export class BookingRepository {
             },
           },
         ],
-        ...(excludeBookingId && {
-          id: {
-            not: excludeBookingId,
-          },
-        }),
       },
     });
   }

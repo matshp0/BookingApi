@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { CreateRoomDto } from './dto/createRoom.dto';
 import { RoomRepository } from 'src/data/repositories/room.repository';
 import { plainToInstance } from 'class-transformer';
@@ -10,6 +14,10 @@ export class RoomService {
   constructor(private readonly roomRepository: RoomRepository) {}
 
   async create({ name, capacity }: CreateRoomDto) {
+    const existingRoom = await this.roomRepository.findByName(name);
+    if (existingRoom) {
+      throw new ConflictException(`Room with name '${name}' already exists`);
+    }
     const room = await this.roomRepository.create({ name, capacity });
     return plainToInstance(RoomDto, room);
   }

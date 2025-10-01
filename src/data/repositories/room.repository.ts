@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Prisma } from 'prisma/generated';
 import { PrismaService } from '../prisma';
 
@@ -7,20 +7,7 @@ export class RoomRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   async create(params: Prisma.RoomCreateInput) {
-    try {
-      return await this.prismaService.room.create({ data: params });
-    } catch (err) {
-      if (
-        err instanceof Prisma.PrismaClientKnownRequestError &&
-        err.code === 'P2002'
-      ) {
-        const repeatedField = err.meta?.target as string[];
-        throw new BadRequestException(
-          `Room with this ${repeatedField.toString()} already exists`,
-        );
-      }
-      throw err;
-    }
+    return await this.prismaService.room.create({ data: params });
   }
 
   async findAvailable(startTime: Date, endTime: Date) {
@@ -29,10 +16,16 @@ export class RoomRepository {
         NOT: {
           bookings: {
             some: {
-              OR: [
+              AND: [
                 {
-                  startTime: { lte: endTime },
-                  endTime: { gte: startTime },
+                  startTime: {
+                    lt: endTime,
+                  },
+                },
+                {
+                  endTime: {
+                    gt: startTime,
+                  },
                 },
               ],
             },
@@ -61,9 +54,16 @@ export class RoomRepository {
       where: { id },
     });
   }
+
   async findById(id: number) {
     return this.prismaService.room.findUnique({
       where: { id },
+    });
+  }
+
+  async findByName(name: string) {
+    return this.prismaService.room.findUnique({
+      where: { name },
     });
   }
 
